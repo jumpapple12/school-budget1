@@ -1,0 +1,487 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>학교회계 예산편성하기</title>
+<style>
+  :root{
+    --green:#3F6E5A; --green-d:#2F5546; --green-l:#DCE7E0;
+    --ivory:#F4F2EF; --card:#E8E4DF; --taupe:#8C817A; --taupe-d:#7A6F68;
+    --text:#222222; --muted:#4F4A45; --line:#C9C3BC; --ok:#2F5546; --no:#9A3B2E;
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0;height:100%}
+  body{
+    background:var(--green); color:var(--text);
+    font-family:"맑은 고딕","Malgun Gothic","Apple SD Gothic Neo","Noto Sans KR",sans-serif;
+    font-weight:700; line-height:1.55; -webkit-text-size-adjust:100%; word-break:keep-all;
+  }
+  .frame{max-width:1100px; margin:0 auto; min-height:100%; padding:14px; display:flex; flex-direction:column}
+  .sheet{background:var(--ivory); border-radius:6px; flex:1; display:flex; flex-direction:column; overflow:hidden}
+  .bar{height:6px; background:var(--card)}
+  .bar i{display:block; height:100%; width:0; background:var(--taupe); transition:width .25s}
+  main{flex:1; padding:28px 32px 20px}
+  section{display:none; animation:fade .2s ease}
+  section.on{display:block}
+  @keyframes fade{from{opacity:0}to{opacity:1}}
+  .sec{float:right; font-size:13px; color:var(--muted)}
+  h1.t{display:flex; align-items:center; gap:12px; margin:0 0 6px; font-size:clamp(22px,4.2vw,32px); line-height:1.3}
+  .bub{flex:none; width:38px; height:26px; background:var(--green); color:var(--ivory); border-radius:3px;
+       display:inline-flex; align-items:center; justify-content:center; font-size:14px; letter-spacing:1px}
+  .key{color:var(--green); font-size:clamp(15px,2.4vw,17px); margin:0 0 18px; padding-bottom:14px; border-bottom:1px dashed var(--line)}
+  .grid{display:grid; gap:14px}
+  .g2{grid-template-columns:repeat(2,1fr)} .g3{grid-template-columns:repeat(3,1fr)}
+  .g4{grid-template-columns:repeat(4,1fr)} .g5{grid-template-columns:repeat(5,1fr)}
+  .card{background:var(--card); border-radius:8px; padding:16px 18px}
+  .card.g{background:var(--green); color:var(--ivory)} .card.g2c{background:#5B8572; color:var(--ivory)}
+  .card.l{background:var(--green-l)} .card.w{background:#fff}
+  .card h3{margin:0 0 8px; font-size:19px; color:var(--green)}
+  .card.g h3,.card.g2c h3{color:var(--ivory)}
+  .card h3 .n{display:inline-flex; width:30px; height:30px; border-radius:50%; background:var(--taupe); color:var(--ivory);
+     align-items:center; justify-content:center; font-size:15px; margin-right:8px}
+  .card.focus h3 .n{background:var(--taupe-d)}
+  ul{margin:6px 0 0; padding-left:20px} li{margin:3px 0}
+  .small{font-size:13px; color:var(--muted)} .card.g .small,.card.g2c .small{color:var(--green-l)}
+  .tag{display:inline-block; background:var(--taupe); color:var(--ivory); border-radius:20px; padding:3px 12px; font-size:14px}
+  .join{float:right; background:var(--taupe-d); color:var(--ivory); border-radius:20px; padding:4px 14px; font-size:14px}
+  .quote{text-align:center; color:var(--muted); font-size:14px; margin-top:16px}
+  .row{display:flex; align-items:stretch; gap:14px; margin-bottom:10px}
+  .lab{flex:none; width:120px; background:var(--green); color:var(--ivory); display:flex; align-items:center; justify-content:center; padding:10px; text-align:center}
+  .lab.t{background:var(--taupe)}
+  .row .txt{display:flex; align-items:center}
+  table{width:100%; border-collapse:collapse; background:#fff; font-size:15px}
+  th{background:var(--green); color:var(--ivory); padding:10px} th:first-child{background:var(--taupe)}
+  td{border:1px solid var(--line); padding:10px; text-align:center}
+  td:first-child{background:var(--card); color:var(--green)}
+  .tablewrap{overflow-x:auto}
+  .timeline{display:grid; grid-template-columns:repeat(7,1fr); gap:6px; position:relative; margin:10px 0}
+  .timeline:before{content:""; position:absolute; left:0; right:0; top:22px; height:2px; background:#3A3A3A}
+  .step{position:relative; text-align:center}
+  .dot{width:44px; height:44px; border-radius:50%; background:var(--taupe); color:var(--ivory); margin:0 auto 8px;
+       display:flex; align-items:center; justify-content:center; border:3px solid var(--ivory); position:relative}
+  .step.hot .dot{background:var(--green)} .step.hot b{color:var(--green)}
+  .step b{display:block; font-size:14px} .step span{display:block; font-size:13px; color:var(--muted)}
+  .formula{font-size:clamp(20px,3vw,26px)} .big{font-size:clamp(24px,4vw,32px); color:var(--green-l)}
+  details{background:#fff; border-radius:8px; padding:12px 16px; margin-top:12px; border:1px solid var(--line)}
+  summary{cursor:pointer; color:var(--green); list-style:none} summary::-webkit-details-marker{display:none}
+  summary:before{content:"▶ "; font-size:12px} details[open] summary:before{content:"▼ "}
+  details p{margin:8px 0 0}
+  .check label{display:flex; gap:10px; align-items:flex-start; padding:8px 0; cursor:pointer}
+  .check input{width:22px; height:22px; accent-color:var(--green); flex:none; margin-top:2px}
+  .check label.done span{color:var(--muted); text-decoration:line-through}
+  .case{background:var(--card); border-radius:8px; padding:12px 14px; margin-bottom:10px}
+  .case p{margin:0 0 8px}
+  .opts{display:flex; flex-wrap:wrap; gap:8px}
+  .opts button{font:inherit; font-size:15px; border:2px solid var(--green); background:#fff; color:var(--green);
+     border-radius:22px; padding:8px 14px; cursor:pointer; min-height:44px}
+  .opts button.right{background:var(--green); color:var(--ivory)}
+  .opts button.wrong{border-color:var(--no); color:var(--no); background:#fff}
+  .fb{margin-top:8px; font-size:15px; display:none} .fb.show{display:block}
+  .fb.ok{color:var(--ok)} .fb.x{color:var(--no)}
+  textarea{width:100%; font:inherit; font-size:16px; padding:12px; border:2px solid var(--line); border-radius:8px; min-height:70px; resize:vertical}
+  .btn{font:inherit; font-size:15px; border:0; background:var(--green); color:var(--ivory); border-radius:8px; padding:10px 18px; cursor:pointer; min-height:44px}
+  .pledge-out{margin-top:10px; padding:12px 16px; background:var(--green-l); border-radius:8px; display:none}
+  .center{text-align:center}
+  .cover h1{font-size:clamp(48px,11vw,96px); line-height:1.15; margin:22px 0 26px; letter-spacing:-1px}
+  .pills{display:flex; flex-wrap:wrap; justify-content:center; gap:12px}
+  .pills span{color:var(--ivory); border-radius:30px; padding:10px 26px; font-size:clamp(16px,2.6vw,20px)}
+  .cover h1 .gr{color:var(--green)}
+  .toc{list-style:none; padding:0; margin:0}
+  .toc li{display:flex; align-items:center; gap:12px; padding:10px 0; font-size:18px}
+  .toc .num{width:32px; height:32px; border-radius:50%; background:var(--green); color:var(--ivory); display:flex; align-items:center; justify-content:center; font-size:14px}
+  .toc .dash{flex:1; border-bottom:1px solid var(--line)}
+  .toc a{color:inherit; text-decoration:none; cursor:pointer}
+  nav{display:flex; align-items:center; justify-content:space-between; gap:10px; padding:12px 20px; border-top:1px dashed var(--line)}
+  nav button{font:inherit; font-size:16px; min-width:110px; min-height:46px; border-radius:8px; cursor:pointer; border:2px solid var(--green)}
+  #prev{background:#fff; color:var(--green)} #next{background:var(--green); color:var(--ivory)}
+  nav button:disabled{opacity:.35; cursor:default}
+  #count{color:var(--muted); font-size:15px}
+  .note{font-size:12px; color:var(--muted); text-align:center; padding:0 0 10px}
+  @media (max-width:760px){
+    .frame{padding:8px} main{padding:20px 16px 14px}
+    .g2,.g3,.g4,.g5{grid-template-columns:1fr}
+    .sec{float:none; display:block; margin-bottom:6px}
+    .join{float:none; display:inline-block; margin-bottom:8px}
+    .timeline{grid-template-columns:1fr; gap:0}
+    .timeline:before{left:22px; right:auto; top:0; bottom:0; width:2px; height:auto}
+    .step{display:flex; align-items:center; gap:12px; text-align:left; padding:6px 0}
+    .dot{margin:0}
+    .row{flex-direction:column; gap:0} .lab{width:100%; justify-content:flex-start}
+    .row .txt{padding:10px; background:var(--card)}
+    table{font-size:14px} th,td{padding:8px 6px}
+    nav button{min-width:90px}
+  }
+</style>
+</head>
+<body>
+<div class="frame"><div class="sheet">
+<div class="bar"><i id="bar"></i></div>
+<main id="slides">
+
+<!-- 1 표지 -->
+<section class="cover center">
+  <div style="padding-top:7vh"><span class="bub">···</span></div>
+  <h1><span class="gr">학교회계</span><br>예산편성하기</h1>
+  <div class="pills"><span style="background:var(--green)">본예산</span><span style="background:var(--green-d)">추경예산</span><span style="background:var(--taupe)">성립전예산</span></div>
+  <p style="margin-top:9vh;text-align:right">경상북도교육청연수원</p>
+</section>
+
+<!-- 2 목차 -->
+<section>
+  <h1 class="t"><span class="bub">···</span>목차보기</h1>
+  <p class="key">학교회계 예산편성하기 1차시</p>
+  <ul class="toc">
+    <li><span class="num">1</span><a data-go="3">도입: 예산의 흐름과 종류</a><span class="dash"></span>3p</li>
+    <li><span class="num">2</span><a data-go="5">본예산 편성</a><span class="dash"></span>5p</li>
+    <li><span class="num">3</span><a data-go="10">추가경정예산</a><span class="dash"></span>10p</li>
+    <li><span class="num">4</span><a data-go="13">성립전예산</a><span class="dash"></span>13p</li>
+    <li><span class="num">5</span><a data-go="16">정리</a><span class="dash"></span>16p</li>
+  </ul>
+</section>
+
+<!-- 3 -->
+<section>
+  <span class="sec">도입</span>
+  <h1 class="t"><span class="bub">···</span>학교회계 예산, 1년의 흐름</h1>
+  <p class="key">예산 업무 = 편성 → 심의 → 변경 → 결산의 한 바퀴</p>
+  <div class="grid g4">
+    <div class="card g focus"><h3><span class="n">1</span>편성</h3><ul><li>타당성 검토</li><li>기본경비 우선 반영</li><li>천원 단위</li><li>세입·세출 일치</li></ul><p class="small">오늘 집중</p></div>
+    <div class="card g2c"><h3><span class="n">2</span>심의</h3><ul><li>학운위 제출</li><li>개별 통지</li><li>심의결과 통지</li><li>확정 후 공개</li></ul></div>
+    <div class="card g focus"><h3><span class="n">3</span>변경</h3><ul><li>추가경정예산</li><li>간주처리</li><li>이용·전용</li></ul><p class="small">오늘 집중</p></div>
+    <div class="card g2c"><h3><span class="n">4</span>결산</h3><ul><li>명시이월</li><li>사고이월</li><li>잔액 반납</li></ul></div>
+  </div>
+  <p class="small" style="margin-top:14px">1차시: 예산편성 방법 | 2차시: AI 에이전트로 지침 근거 확인</p>
+</section>
+
+<!-- 4 -->
+<section>
+  <span class="sec">도입</span>
+  <h1 class="t"><span class="bub">···</span>예산의 세 가지 종류</h1>
+  <p class="key">같은 돈도 들어오는 시기에 따라 본예산·추경·성립전예산으로 구분</p>
+  <div class="grid g3">
+    <div class="card"><h3>본예산</h3><p style="margin:0">회계연도 시작 전</p><p class="small" style="margin:4px 0 0">학교 운영을 위한 기본 예산</p></div>
+    <div class="card"><h3 style="color:var(--green-d)">추가경정예산</h3><p style="margin:0">본예산 확정 후</p><p class="small" style="margin:4px 0 0">변경 사항을 반영하는 예산</p></div>
+    <div class="card"><h3 style="color:var(--taupe-d)">성립전예산</h3><p style="margin:0">목적지정 경비 전액 교부 시</p><p class="small" style="margin:4px 0 0">추경 전에 먼저 사용하는 예산</p></div>
+  </div>
+  <div class="card l" style="margin-top:14px"><h3>학습목표</h3>
+    <ol style="margin:0;padding-left:22px"><li>본예산, 추경예산, 성립전예산의 편성 시기와 절차를 구분하여 설명할 수 있다.</li><li>지침에 따라 산출기초를 작성하고 세출 과목을 분류할 수 있다.</li></ol>
+  </div>
+</section>
+
+<!-- 5 -->
+<section>
+  <span class="sec">전개 · 본예산</span>
+  <h1 class="t"><span class="bub">···</span>본예산 편성 일정</h1>
+  <p class="key">본예산은 회계연도 개시 30일 전까지 학교운영위원회 제출</p>
+  <div class="timeline">
+    <div class="step hot"><div class="dot">1</div><div><b>기본지침 안내</b><span>개시 3개월 전까지<br>2026. 11월 말</span></div></div>
+    <div class="step"><div class="dot">2</div><div><b>기본계획 수립·교육</b></div></div>
+    <div class="step"><div class="dot">3</div><div><b>의견수렴</b></div></div>
+    <div class="step"><div class="dot">4</div><div><b>예산요구서 제출·편성</b></div></div>
+    <div class="step hot"><div class="dot">5</div><div><b>전입금·교부계획 통보</b><span>개시 50일 전까지<br>2027. 1. 9.</span></div></div>
+    <div class="step"><div class="dot">6</div><div><b>예산 조정 및 확정</b></div></div>
+    <div class="step hot"><div class="dot">7</div><div><b>예산안 제출</b><span>개시 30일 전까지<br>2027. 1. 29.</span></div></div>
+  </div>
+  <p class="quote">“ 날짜는 2027 회계연도(2027. 3. 1. 개시) 기준 예시 · 매년 기본지침 일정 확인 필요 ”</p>
+</section>
+
+<!-- 6 -->
+<section>
+  <span class="sec">전개 · 본예산</span>
+  <h1 class="t"><span class="bub">···</span>예산안 심의, 확정, 공개</h1>
+  <p class="key">심의 일정은 날짜를 거꾸로 세어 준수</p>
+  <div class="row"><div class="lab">D-30</div><div class="txt">회계연도 개시 전 · 예산안 학교운영위원회 제출</div></div>
+  <div class="row"><div class="lab t">D-7</div><div class="txt">회의 개최 전 · 예산안 개별 통지</div></div>
+  <div class="row"><div class="lab">D-5</div><div class="txt">회계연도 개시 전 · 심의결과 학교장에게 통지</div></div>
+  <div class="row"><div class="lab t">+10일</div><div class="txt">예산 확정 후 · 예산 공개 (학교 누리집, 가정통신문 등)</div></div>
+  <p class="quote">“ D-7은 회의 개최일을 제외하고 도착 기준으로 역산 ”</p>
+</section>
+
+<!-- 7 -->
+<section>
+  <span class="sec">전개 · 본예산</span>
+  <h1 class="t"><span class="bub">···</span>산출기초 작성 원칙</h1>
+  <p class="key">산출기초는 누구나 금액을 다시 계산할 수 있게 작성</p>
+  <div class="grid g2">
+    <div class="grid">
+      <div class="card"><h3>단가 적용 기준</h3><ul><li>예산편성 단위단가표 기준</li><li>단가표에 없으면 조달청·시중 단가</li></ul></div>
+      <div class="card"><h3>금액 단위</h3><ul><li>예산은 천원 단위</li><li>산출기초는 원 단위로 계산</li></ul></div>
+      <div class="card"><h3>천원 미만 처리</h3><ul><li>세입: 천원 미만 절사</li><li>세출: 천원 미만 절상</li></ul></div>
+    </div>
+    <div class="card g"><h3 style="color:var(--green-l)">산출식</h3>
+      <p class="formula">원 × 명 × 시간 × 일 × 회</p>
+      <p class="small">예시</p><p>20,000원 × 20명 × 2일 × 2회</p><p class="big">= 1,600,000원</p>
+    </div>
+  </div>
+</section>
+
+<!-- 8 참여 -->
+<section>
+  <span class="join">[참여]</span>
+  <h1 class="t"><span class="bub">···</span>산출기초 직접 써 보기</h1>
+  <p class="key">직접 작성해 보며 빠지는 항목 확인</p>
+  <div class="grid g2">
+    <div class="card" style="background:#ECE7E1"><h3>활동 (짝 활동)</h3>
+      <ul><li>작성 3분, 발표·확인 2분</li><li>아래 사업의 산출기초를 원 단위로 작성</li><li>예산액은 천원 단위로 표기</li></ul>
+      <div class="card w" style="margin-top:12px"><p class="small" style="margin:0">과제 (가상 자료)</p><p style="margin:4px 0 0;font-size:18px">학부모 연수 다과<br>1인 3,500원 · 40명 · 연 3회</p></div>
+      <details><summary>눌러서 답 확인</summary><p>3,500원 × 40명 × 3회 = 420,000원<br>예산액 420천원</p></details>
+    </div>
+    <div class="card"><h3>확인 포인트</h3>
+      <div class="check">
+        <label><input type="checkbox"><span>단가 × 인원 × 횟수가 모두 들어갔는가</span></label>
+        <label><input type="checkbox"><span>원 단위 계산 → 천원 단위 예산액</span></label>
+        <label><input type="checkbox"><span>단가표에 해당 단가가 있는가 (확인 필요: 지침 단위단가표 대조)</span></label>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- 9 -->
+<section>
+  <span class="sec">전개 · 본예산</span>
+  <h1 class="t"><span class="bub">···</span>헷갈리는 과목 분류</h1>
+  <p class="key">과목은 금액이 아닌 물품·경비의 성격으로 결정</p>
+  <div class="grid g5">
+    <div class="card"><h3>교육운영비</h3><p class="small" style="margin:0">학생 교과활동 지원</p><ul><li>교구·기자재 구입·유지보수</li><li>교육용 재료, 체험비</li></ul></div>
+    <div class="card"><h3>일반수용비</h3><p class="small" style="margin:0">학교 운영 일반 경비</p><ul><li>사무용품, 인쇄</li><li>소모성 물품, 수수료</li></ul></div>
+    <div class="card"><h3>운영수당</h3><p class="small" style="margin:0">강사·교직원 수당</p><ul><li>외부강사 강사수당</li><li>학교 운영 각종 수당</li></ul></div>
+    <div class="card l"><h3>비품구입비</h3><p class="small" style="margin:0">자산 변동 물품</p><ul><li>장기간 쓰는 비소모성 물품</li><li>금액보다 물품 성격 확인</li></ul></div>
+    <div class="card l"><h3>시설비</h3><p class="small" style="margin:0">시설·대규모 수선</p><ul><li>설계비, 감리비</li><li>다른 목적 전용 불가</li></ul></div>
+  </div>
+  <div class="card g" style="margin-top:14px"><span style="color:var(--green-l)">구분 포인트</span> 자산성 물품 → 비품구입비 · 소모성 물품 → 교육운영비·일반수용비</div>
+  <p class="small">근거: 2026학년도 공립학교회계 예산편성 기본지침 61·226~227쪽, 65~66쪽</p>
+</section>
+
+<!-- 10 -->
+<section>
+  <span class="sec">전개 · 추경예산</span>
+  <h1 class="t"><span class="bub">···</span>추경예산에 반영하는 다섯 가지</h1>
+  <p class="key">본예산 확정 후 달라진 금액은 추경으로 정리</p>
+  <div class="grid g2">
+    <div>
+      <div class="row"><div class="lab" style="width:56px">1</div><div class="txt">신규 목적사업비 편성</div></div>
+      <div class="row"><div class="lab" style="width:56px">2</div><div class="txt">목적사업비 잔액 반납</div></div>
+      <div class="row"><div class="lab" style="width:56px">3</div><div class="txt">수익자부담경비 예산 조정</div></div>
+      <div class="row"><div class="lab" style="width:56px">4</div><div class="txt">전년도 이월액 반영</div></div>
+      <div class="row"><div class="lab" style="width:56px">5</div><div class="txt">예산 증감액 반영</div></div>
+    </div>
+    <div class="card" style="background:#ECE7E1"><h3 style="color:var(--taupe-d)">확인 필요</h3><ul><li>추경 편성 횟수·시기 기준</li><li>지침 해당 쪽과 대조 후 안내</li></ul></div>
+  </div>
+</section>
+
+<!-- 11 -->
+<section>
+  <span class="sec">전개 · 추경예산</span>
+  <h1 class="t"><span class="bub">···</span>추경 전에 써야 할 때: 간주처리</h1>
+  <p class="key">간주처리는 예산총칙에 조항을 둔 학교만 가능</p>
+  <div class="grid g3">
+    <div class="card"><span class="tag" style="background:var(--green)">언제</span><ul><li>목적지정 지원금·전입금 수령</li><li>학운위를 소집할 시간이 없음</li><li>사전에 예산총칙에 간주처리 조항 포함</li></ul></div>
+    <div class="card"><span class="tag" style="background:var(--green-d)">어떻게</span><ul><li>학운위 심의를 받은 것으로 간주</li><li>학교장 확정으로 예산 성립</li></ul></div>
+    <div class="card"><span class="tag">반드시</span><ul><li>차기 학운위 회의에 사유와 내용 보고</li></ul></div>
+  </div>
+  <div class="card l" style="margin-top:14px"><span style="color:var(--green)">예산총칙 예시 제4조</span> 목적사업비 교부 후 추경 편성 전이면 학운위 심의를 받은 것으로 간주, 차기 회의 시 보고</div>
+</section>
+
+<!-- 12 -->
+<section>
+  <span class="sec">전개 · 추경예산</span>
+  <h1 class="t"><span class="bub">···</span>이용과 전용의 차이</h1>
+  <p class="key">정책사업 간은 이용, 사업 내 목 간은 전용</p>
+  <div class="tablewrap"><table>
+    <tr><th>구분</th><th>이용(移用)</th><th style="background:var(--green-d)">전용(轉用)</th></tr>
+    <tr><td>적용 범위</td><td>정책사업 간</td><td>단위·세부사업 간 목</td></tr>
+    <tr><td>요구권자</td><td>학교장</td><td>담당자 또는 부서장</td></tr>
+    <tr><td>승인권자</td><td>학교운영위원회 (사전 심의)</td><td>학교장</td></tr>
+  </table></div>
+  <div class="grid g2" style="margin-top:14px">
+    <div class="card" style="background:#ECE7E1"><h3 style="color:var(--taupe-d)">공통 제한</h3><ul><li>신규 사업 추진용 불가</li><li>업무추진비 충당 불가</li><li>회계연도 종료 후 불가</li></ul></div>
+    <div class="card l"><h3>예외</h3><p style="margin:0">세출예산 반환을 위한 이용은 학운위 심의 생략 가능<br><span class="small">(경상북도 공립학교회계 규칙 제17조 제2항)</span></p></div>
+  </div>
+</section>
+
+<!-- 13 -->
+<section>
+  <span class="sec">전개 · 성립전예산</span>
+  <h1 class="t"><span class="bub">···</span>성립전예산: 먼저 쓰고 다음 추경에 반영</h1>
+  <p class="key">용도 지정 경비가 전액 교부되면 추경 전 우선 집행 가능</p>
+  <div class="grid g2">
+    <div class="card center"><span class="tag" style="background:var(--green)">대상</span><p style="font-size:18px">국가·지방자치단체 등의<br>목적지정 교부금</p></div>
+    <div class="card center"><span class="tag" style="background:var(--green)">요건</span><p style="font-size:18px">용도가 지정되고<br>소요 전액이 교부된 경비</p></div>
+  </div>
+  <div class="row" style="margin-top:14px"><div class="lab t">조건 · 유의</div><div class="txt card" style="display:block;flex:1"><ul style="margin:0"><li>차기 추가경정예산에 반드시 반영</li><li>수익자부담경비는 사전에 학운위 심의 필요</li><li>근거 조항: 확인 필요 (지침 해당 쪽 대조)</li></ul></div></div>
+</section>
+
+<!-- 14 참여 -->
+<section>
+  <span class="join">[참여]</span>
+  <h1 class="t"><span class="bub">···</span>이 돈은 어느 예산으로?</h1>
+  <p class="key">사례 분류로 세 예산의 기준 정리</p>
+  <div id="cases"></div>
+  <div class="card" style="background:#ECE7E1"><span style="color:var(--taupe-d)">2026 변경</span> 목적사업비 집행잔액 반납 기준 100만 원 미만 → 10만 원 미만</div>
+  <p class="small">사례는 가상 자료</p>
+</section>
+
+<!-- 15 -->
+<section>
+  <span class="sec">2차시 예고</span>
+  <h1 class="t"><span class="bub">···</span>AI 에이전트로 지침 근거 확인하기</h1>
+  <p class="key">헷갈리는 질문은 에이전트에 질의, 근거는 지침 원문에서 확인</p>
+  <div class="grid g2">
+    <div class="grid">
+      <div class="card l" style="border-radius:22px;font-size:18px;color:var(--green)">예산의 이용은 학운위 심의를 해야 해?</div>
+      <div class="card g"><p class="small" style="margin:0">2차시</p><p style="font-size:19px;margin:4px 0 0">경북형 웍스 AI로<br>나만의 예산 에이전트 만들기</p></div>
+    </div>
+    <div class="grid">
+      <div class="card"><h3><span class="n">1</span>에이전트 답변</h3><p class="small" style="margin:0">결론 + 근거 조항</p></div>
+      <div class="card"><h3><span class="n">2</span>근거 조항 확인</h3><p class="small" style="margin:0">규칙 제17조 등 인용 확인</p></div>
+      <div class="card"><h3><span class="n">3</span>지침 원문 대조</h3><p class="small" style="margin:0">원문에 실제로 있는지 확인</p></div>
+    </div>
+  </div>
+</section>
+
+<!-- 16 -->
+<section>
+  <span class="sec">정리</span>
+  <h1 class="t"><span class="bub">···</span>세 예산 한눈에 비교</h1>
+  <p class="key">시기·절차·다음 할 일 3가지만 기억</p>
+  <div class="tablewrap"><table>
+    <tr><th>구분</th><th>언제</th><th>절차</th><th>다음 할 일</th></tr>
+    <tr><td>본예산</td><td>회계연도 개시 전</td><td>학운위 심의 후 학교장 확정</td><td>확정 후 10일 이내 공개</td></tr>
+    <tr><td>추경예산</td><td>본예산 확정 후 변경 발생 시</td><td>학운위 심의 후 확정</td><td>성립전·간주처리 예산 반영</td></tr>
+    <tr><td>성립전예산</td><td>목적지정 경비 전액 교부 시</td><td>추경 전 먼저 집행<br>(수익자부담경비는 사전 심의)</td><td>차기 추경에 반드시 반영</td></tr>
+  </table></div>
+</section>
+
+<!-- 17 -->
+<section>
+  <span class="sec">정리</span>
+  <h1 class="t"><span class="bub">···</span>마무리 질문과 참고자료</h1>
+  <p class="key">판단이 어려우면 지침 원문에서 근거부터 확인</p>
+  <div class="grid g2">
+    <div class="card g"><h3 style="color:var(--green-l)">확인 질문</h3><p style="font-size:19px;margin:0">목적사업비가 학기 중 전액 교부되면 무엇부터 확인하나요?</p>
+      <details style="color:var(--text)"><summary>눌러서 답 펼치기</summary><p>용도 지정·전액 교부 여부, 예산총칙 간주처리 조항, 차기 추경 반영</p></details>
+    </div>
+    <div class="card"><h3>참고자료</h3>
+      <div class="check">
+        <label><input type="checkbox"><span>2026학년도 공립학교회계 예산편성 기본지침</span></label>
+        <label><input type="checkbox"><span>경상북도 공립학교회계 규칙</span></label>
+        <label><input type="checkbox"><span>우리 학교 예산총칙 (간주처리 조항 포함 여부)</span></label>
+      </div>
+    </div>
+  </div>
+  <div class="card w" style="margin-top:14px"><h3>한 줄 다짐</h3>
+    <textarea id="pledge" maxlength="100" placeholder="예) 예산총칙에 간주처리 조항이 있는지 먼저 확인하기"></textarea>
+    <p style="margin:8px 0 0"><button class="btn" id="pledgeBtn" type="button">다짐 적기</button></p>
+    <div class="pledge-out" id="pledgeOut"></div>
+    <p class="small" style="margin:8px 0 0">적은 내용은 이 화면에만 보이며 어디에도 저장·전송되지 않습니다.</p>
+  </div>
+</section>
+
+<!-- 18 마지막 -->
+<section>
+  <div class="center"><span class="bub">···</span>
+    <h1 style="font-size:clamp(30px,6vw,46px);line-height:1.25;margin:14px 0 6px">경청해 주셔서<br><span style="color:var(--green)">감사합니다.</span></h1>
+    <p>2차시: 경북형 웍스 AI로 나만의 예산 에이전트 만들기</p>
+  </div>
+  <h2 style="font-size:20px;border-top:1px dashed var(--line);padding-top:16px">확인 문제</h2>
+  <div id="quiz"></div>
+  <p id="score" class="center" style="font-size:18px;color:var(--green)"></p>
+</section>
+
+</main>
+<nav>
+  <button id="prev" type="button">◀ 이전</button>
+  <span id="count"></span>
+  <button id="next" type="button">다음 ▶</button>
+</nav>
+<div class="note">키보드 ← → 로도 넘길 수 있습니다</div>
+</div></div>
+
+<script>
+(function(){
+  var slides = document.querySelectorAll('#slides > section');
+  var i = 0;
+  function show(n){
+    i = Math.max(0, Math.min(slides.length - 1, n));
+    slides.forEach(function(s, k){ s.classList.toggle('on', k === i); });
+    document.getElementById('count').textContent = (i + 1) + ' / ' + slides.length;
+    document.getElementById('prev').disabled = i === 0;
+    document.getElementById('next').disabled = i === slides.length - 1;
+    document.getElementById('bar').style.width = ((i + 1) / slides.length * 100) + '%';
+    window.scrollTo(0, 0);
+  }
+  document.getElementById('prev').onclick = function(){ show(i - 1); };
+  document.getElementById('next').onclick = function(){ show(i + 1); };
+  document.addEventListener('keydown', function(e){
+    if (e.target.tagName === 'TEXTAREA') return;
+    if (e.key === 'ArrowRight') show(i + 1);
+    if (e.key === 'ArrowLeft') show(i - 1);
+  });
+  document.querySelectorAll('[data-go]').forEach(function(a){
+    a.onclick = function(){ show(parseInt(a.dataset.go, 10) - 1); };
+  });
+  document.querySelectorAll('.check input').forEach(function(c){
+    c.onchange = function(){ c.parentNode.classList.toggle('done', c.checked); };
+  });
+
+  // 보기 고르면 바로 해설
+  function choice(box, q, opts, ans, explain, onFirst){
+    var d = document.createElement('div'); d.className = 'case';
+    var p = document.createElement('p'); p.textContent = q; d.appendChild(p);
+    var o = document.createElement('div'); o.className = 'opts';
+    var fb = document.createElement('div'); fb.className = 'fb';
+    var answered = false;
+    opts.forEach(function(t){
+      var b = document.createElement('button'); b.type = 'button'; b.textContent = t;
+      b.onclick = function(){
+        o.querySelectorAll('button').forEach(function(x){ x.classList.remove('right','wrong'); });
+        var ok = t === ans;
+        b.classList.add(ok ? 'right' : 'wrong');
+        fb.className = 'fb show ' + (ok ? 'ok' : 'x');
+        fb.textContent = (ok ? '정답입니다. ' : '다시 생각해 보세요. 정답: ' + ans + '. ') + explain;
+        if (!answered && onFirst) onFirst(ok);
+        answered = true;
+      };
+      o.appendChild(b);
+    });
+    d.appendChild(o); d.appendChild(fb); box.appendChild(d);
+  }
+
+  var three = ['본예산', '추경예산', '성립전예산'];
+  var cases = [
+    ['1. 다음 학년도 교과활동 운영비', '본예산', '회계연도 시작 전 학교 운영을 위한 기본 예산입니다.'],
+    ['2. 3월에 교육청 목적사업비 전액 교부, 학운위 개최 전 집행 필요', '성립전예산', '용도가 지정되고 소요 전액이 교부된 경비입니다. 예산총칙에 간주처리 조항이 있으면 간주처리합니다.'],
+    ['3. 전년도 이월액 반영', '추경예산', '전년도 이월액 반영은 추경예산에 반영하는 다섯 가지 중 하나입니다.'],
+    ['4. 목적사업 종료 후 잔액 반납', '추경예산', '목적사업비 잔액 반납은 추경예산에 반영하는 다섯 가지 중 하나입니다.'],
+    ['5. 학기 중 새로 생긴 체험학습 수익자부담경비', '성립전예산', '수익자부담경비는 사전에 학운위 심의를 거친 뒤 성립전예산으로 처리합니다.']
+  ];
+  var cbox = document.getElementById('cases');
+  cases.forEach(function(c){ choice(cbox, c[0], three, c[1], c[2]); });
+
+  var quiz = [
+    ['Q1. 본예산은 회계연도 개시 며칠 전까지 학교운영위원회에 제출하나요?', ['개시 50일 전', '개시 30일 전', '개시 7일 전'], '개시 30일 전', '본예산은 회계연도 개시 30일 전까지 학교운영위원회에 제출합니다. 개시 50일 전은 전입금·교부계획 통보 기한입니다.'],
+    ['Q2. 세출 예산을 편성할 때 천원 미만은 어떻게 처리하나요?', ['절사', '절상', '그대로 원 단위 표기'], '절상', '세출은 천원 미만 절상, 세입은 천원 미만 절사입니다.'],
+    ['Q3. 정책사업 간 이용의 승인권자는 누구인가요?', ['학교장', '담당자 또는 부서장', '학교운영위원회 (사전 심의)'], '학교운영위원회 (사전 심의)', '이용은 정책사업 간으로 학운위 사전 심의를 거칩니다. 사업 내 목 간 전용은 학교장이 승인합니다.']
+  ];
+  var qbox = document.getElementById('quiz'), done = 0, right = 0;
+  quiz.forEach(function(q){
+    choice(qbox, q[0], q[1], q[2], q[3], function(ok){
+      done++; if (ok) right++;
+      if (done === quiz.length) document.getElementById('score').textContent = '첫 선택 기준 ' + quiz.length + '문제 중 ' + right + '문제 정답';
+    });
+  });
+
+  // 한 줄 다짐 (저장·전송하지 않음)
+  document.getElementById('pledgeBtn').onclick = function(){
+    var v = document.getElementById('pledge').value.trim();
+    var out = document.getElementById('pledgeOut');
+    if (!v) { out.style.display = 'block'; out.textContent = '다짐을 한 줄 적어 주세요.'; return; }
+    out.style.display = 'block'; out.textContent = '나의 다짐: ' + v;
+  };
+
+  show(0);
+})();
+</script>
+</body>
+</html>
